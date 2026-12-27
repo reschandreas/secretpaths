@@ -1,5 +1,4 @@
 <script lang="ts">
-	/* eslint-disable svelte/no-navigation-without-resolve */
 	import { ProgressBar } from '@skeletonlabs/skeleton';
 	import type { Information } from '../../types';
 

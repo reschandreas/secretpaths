@@ -1,4 +1,4 @@
-import type { HandleFetch } from '@sveltejs/kit';
+import type { HandleFetch } from '@sveltejs/kit/hooks';
 
 export const handleFetch: HandleFetch = async ({ request, fetch }) => {
 	// Check if the app is in development mode

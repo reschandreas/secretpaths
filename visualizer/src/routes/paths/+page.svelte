@@ -5,7 +5,7 @@
 	import SecretCard from './SecretCard.svelte';
 	import type { AnnotatedSecret } from '../../types';
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	let secrets: AnnotatedSecret[] = [];
 	let loading = false;
