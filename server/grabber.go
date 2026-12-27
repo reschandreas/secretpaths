@@ -61,6 +61,7 @@ func parsePolicy(ctx context.Context, client *vault.Client, name string) (policy
 	if err != nil {
 		log.Default().Println("error reading policy", name)
 		log.Println(err)
+		return
 	}
 	policy, err = models.FromHCL(name, []byte(p.Data.Policy))
 	return
