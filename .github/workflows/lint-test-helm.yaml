@@ -46,7 +46,7 @@ jobs:
 
       - name: create kind cluster
         if: steps.changes.outputs.changed == 'true'
-        uses: helm/kind-action@v1.15.0
+        uses: helm/kind-action@v1.15.2
 
       - name: run chart-testing (install)
         if: steps.changes.outputs.changed == 'true'
