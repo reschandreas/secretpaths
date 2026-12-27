@@ -35,6 +35,7 @@ Auth is auto-selected in `backend.AutoAuth`: `KUBERNETES_ROLE` (+ optional `KUBE
 ## Gotchas
 
 - Lint, format, and `svelte-check` are all clean. Keep them green (`npm run lint`, `npm run check`).
+- Two TypeScripts: `@typescript/native` is TS 7 and type-checks (`svelte-check --tsgo`); `typescript` is the TS 6 API (`@typescript/typescript6`) that typescript-eslint and SvelteKit import. In this mode route files aren't typed implicitly: annotate `load` with `satisfies PageLoad` or similar.
 - In the Docker build the visualizer empties `dev-interceptor.ts` and deletes `hooks.server.ts` (`RUN echo "" > ...`, `RUN rm ./src/hooks.server.ts`), so dev-only proxy code must stay in those files.
 - Server caches responses in otter with a 5-minute TTL; `/update` (GET) refreshes caches. Scheduler also polls `localhost:8081/update` every 3 minutes.
 - `/v1/paths` and `/v1/annotatedSecrets` accept `?q=`, `?limit=`, `?offset=` for server-side search/pagination; `/v1/level?l=N` and `/v1/graph` are cached by depth. Responses are gzip-compressed.
