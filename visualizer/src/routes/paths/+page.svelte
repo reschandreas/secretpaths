@@ -126,8 +126,10 @@
 				<p>Failed to load paths: {error}</p>
 				<button
 					class="btn preset-filled mt-4"
-					on:click={() => fetchPage(input, pagination.page, limit)}>Retry</button
+					on:click={() => fetchPage(input, pagination.page, limit)}
 				>
+					Retry
+				</button>
 			</div>
 		{:else if secrets.length === 0}
 			<div class="card p-8 text-center opacity-70">

@@ -31,9 +31,9 @@
 					{#if information && information.vaultAddress}
 						<div class="text-gray-400">&nbsp;of&nbsp;</div>
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a class="text-gray-400" target="_blank" href={information.vaultAddress}
-							>{information.vaultAddress}</a
-						>
+						<a class="text-gray-400" target="_blank" href={information.vaultAddress}>
+							{information.vaultAddress}
+						</a>
 						{#if true}
 							<div class="text-gray-400">&nbsp; - secret engine: {information.kvEngine}</div>
 						{/if}

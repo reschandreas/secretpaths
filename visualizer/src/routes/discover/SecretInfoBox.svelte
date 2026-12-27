@@ -56,12 +56,13 @@
 	</div>
 	<hr class="opacity-50" />
 	<footer class="p-4 flex justify-start items-center space-x-4">
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- external Vault URL -->
 		<a
 			href="{information.vaultAddress}/ui/vault/secrets/{information.kvEngine}/show{secret}"
 			target="_blank"
 		>
 			<button type="button" class="btn preset-filled">Bring me there!</button>
 		</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	</footer>
 </div>
