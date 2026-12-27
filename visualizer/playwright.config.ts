@@ -11,11 +11,19 @@ export default defineConfig({
 		baseURL: 'http://localhost:5173',
 		trace: 'on-first-retry'
 	},
-	webServer: {
-		command: 'npm run dev',
-		url: 'http://localhost:5173',
-		reuseExistingServer: !process.env.CI,
-		timeout: 120_000
-	},
+	webServer: [
+		{
+			command: 'node e2e/stub-backend.js',
+			url: 'http://localhost:8081/v1/info',
+			// Never reuse: a real backend would change the screenshot.
+			reuseExistingServer: false
+		},
+		{
+			command: 'npm run dev',
+			url: 'http://localhost:5173',
+			reuseExistingServer: !process.env.CI,
+			timeout: 120_000
+		}
+	],
 	projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }]
 });
