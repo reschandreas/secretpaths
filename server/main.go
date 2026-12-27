@@ -8,7 +8,8 @@ import (
 	"github.com/go-co-op/gocron/v2"
 	"github.com/hashicorp/vault-client-go"
 	"golang.org/x/sync/errgroup"
-	"github.com/maypok86/otter"
+	"github.com/maypok86/otter/v2"
+	"github.com/maypok86/otter/v2/stats"
 	"fmt"
 	"log"
 	"net/http"
@@ -22,8 +23,8 @@ import (
 )
 
 func getPolicies(c *gin.Context) {
-	cache := c.MustGet("cache").(otter.Cache[string, any])
-	if cached, ok := cache.Get("policies"); ok {
+	cache := c.MustGet("cache").(*otter.Cache[string, any])
+	if cached, ok := cache.GetIfPresent("policies"); ok {
 		c.IndentedJSON(http.StatusOK, cached)
 		return
 	}
@@ -78,13 +79,13 @@ func info(c *gin.Context) {
 }
 
 func getPaths(c *gin.Context) {
-	cache := c.MustGet("cache").(otter.Cache[string, any])
+	cache := c.MustGet("cache").(*otter.Cache[string, any])
 	q := c.Query("q")
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
 
 	var all []models.Secret
-	if cached, ok := cache.Get("paths"); ok {
+	if cached, ok := cache.GetIfPresent("paths"); ok {
 		all = cached.([]models.Secret)
 	} else {
 		ctx := context.Background()
@@ -120,9 +121,9 @@ func compressedGraphLevel(c *gin.Context) {
 	ctx := context.Background()
 	level := c.Query("l")
 	l, _ := strconv.Atoi(level)
-	cache := c.MustGet("cache").(otter.Cache[string, any])
+	cache := c.MustGet("cache").(*otter.Cache[string, any])
 	cacheKey := fmt.Sprintf("compressed-graph-level-%d", l)
-	if cached, ok := cache.Get(cacheKey); ok {
+	if cached, ok := cache.GetIfPresent(cacheKey); ok {
 		c.IndentedJSON(http.StatusOK, cached)
 		return
 	}
@@ -207,7 +208,7 @@ func getCompressedGraph(ctx context.Context, client *vault.Client) (models.Compr
 
 func compressedGraph(c *gin.Context) {
 	ctx := context.Background()
-	cache := c.MustGet("cache").(otter.Cache[string, any])
+	cache := c.MustGet("cache").(*otter.Cache[string, any])
 	client, err := backend.AutoAuth(ctx)
 	if err != nil {
 		log.Printf("error: %v", err)
@@ -215,8 +216,7 @@ func compressedGraph(c *gin.Context) {
 		return
 	}
 
-	if cache.Has("compressed-graph") {
-		var paths, _ = cache.Get("compressed-graph")
+	if paths, ok := cache.GetIfPresent("compressed-graph"); ok {
 		c.IndentedJSON(http.StatusOK, paths)
 	} else {
 		compressedGraph, _ := getCompressedGraph(ctx, client)
@@ -249,22 +249,21 @@ func appendChildren(ctx context.Context, prefix string, nodes models.GraphEntry,
 
 func getAnnotatedSecret(c *gin.Context) {
 	path := c.Query("path")
-	cache := c.MustGet("cache").(otter.Cache[string, any])
-	if !cache.Has("annotatedSecrets") {
+	cache := c.MustGet("cache").(*otter.Cache[string, any])
+	if _, ok := cache.GetIfPresent("annotatedSecrets"); !ok {
 		_, err := annotateSecrets(context.Background(), cache)
 		if err != nil {
 			return
 		}
 	}
-	if cache.Has(path) {
-		var analyzedSecret, _ = cache.Get(path)
+	if analyzedSecret, ok := cache.GetIfPresent(path); ok {
 		c.IndentedJSON(http.StatusOK, analyzedSecret)
 	} else {
 		c.IndentedJSON(http.StatusNotFound, []string{})
 	}
 }
 
-func annotateSecrets(ctx context.Context, cache otter.Cache[string, any]) ([]models.AnnotatedSecret, error) {
+func annotateSecrets(ctx context.Context, cache *otter.Cache[string, any]) ([]models.AnnotatedSecret, error) {
 	client, err := backend.AutoAuth(ctx)
 	if err != nil {
 		log.Printf("could not authenticate: %v", err)
@@ -296,10 +295,9 @@ func annotateSecrets(ctx context.Context, cache otter.Cache[string, any]) ([]mod
 				names = append(names, p.Name)
 			}
 			mu.Lock()
-			if !cache.Has(path.Path) {
+			if entry, ok := cache.GetIfPresent(path.Path); !ok {
 				cache.Set(path.Path, names)
 			} else {
-				entry, _ := cache.Get(path.Path)
 				cached := entry.([]string)
 				cached = append(cached, names...)
 				set := make(map[string]struct{})
@@ -327,13 +325,13 @@ func annotateSecrets(ctx context.Context, cache otter.Cache[string, any]) ([]mod
 }
 
 func getAnnotatedSecrets(c *gin.Context) {
-	cache := c.MustGet("cache").(otter.Cache[string, any])
+	cache := c.MustGet("cache").(*otter.Cache[string, any])
 	q := c.Query("q")
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
 
 	var all []models.AnnotatedSecret
-	if cached, ok := cache.Get("annotatedSecrets"); ok {
+	if cached, ok := cache.GetIfPresent("annotatedSecrets"); ok {
 		all = cached.([]models.AnnotatedSecret)
 	} else {
 		response, err := annotateSecrets(context.Background(), cache)
@@ -399,16 +397,11 @@ func paginateSlice[T any](items []T, offset, limit int) []T {
 }
 
 func CacheProvider() gin.HandlerFunc {
-	cache, err := otter.MustBuilder[string, any](10_000).
-		CollectStats().
-		Cost(func(key string, value any) uint32 {
-			return 1
-		}).
-		WithTTL(5 * time.Minute).
-		Build()
-	if err != nil {
-		panic(err)
-	}
+	cache := otter.Must(&otter.Options[string, any]{
+		MaximumSize:      10_000,
+		ExpiryCalculator: otter.ExpiryWriting[string, any](5 * time.Minute),
+		StatsRecorder:    stats.NewCounter(),
+	})
 	return func(c *gin.Context) {
 		c.Set("cache", cache)
 		c.Next()
@@ -417,7 +410,7 @@ func CacheProvider() gin.HandlerFunc {
 
 func UpdateCaches(c *gin.Context) {
 	log.Printf("updating caches")
-	cache := c.MustGet("cache").(otter.Cache[string, any])
+	cache := c.MustGet("cache").(*otter.Cache[string, any])
 	client, err := backend.AutoAuth(context.Background())
 	if err != nil {
 		log.Printf("error: %v", err)
