@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { load } from './+page';
 
-const run = (fetch: () => Promise<Response>) => load({ fetch } as unknown as Parameters<typeof load>[0]);
+const run = (fetch: () => Promise<Response>) =>
+	load({ fetch } as unknown as Parameters<typeof load>[0]);
 
 describe('discover load', () => {
 	it('returns the graph', async () => {
