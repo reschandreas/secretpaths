@@ -1,7 +1,7 @@
 <script lang="ts">
 	/* eslint-disable svelte/prefer-svelte-reactivity */
 	/* eslint-disable svelte/infinite-reactive-loop */
-	import { Paginator, type PaginationSettings } from '@skeletonlabs/skeleton';
+	import Paginator, { type PaginationSettings } from '../../lib/components/Paginator.svelte';
 	import SecretCard from './SecretCard.svelte';
 	import type { AnnotatedSecret } from '../../types';
 	import { onMount } from 'svelte';
@@ -91,8 +91,8 @@
 		scheduleFetch(input, 0, limit);
 	}
 
-	function handlePage(e: CustomEvent) {
-		pagination.page = e.detail?.page ?? pagination.page;
+	function handlePage(e: CustomEvent<number>) {
+		pagination.page = e.detail;
 		fetchPage(input, pagination.page, limit);
 		syncUrl(input, pagination.page);
 	}
@@ -102,7 +102,7 @@
 	<div class="flex flex-col">
 		<h2 class="h2 mt-2 font-thin">search through your paths</h2>
 		<input
-			class="input autocomplete mt-4 mb-4 border-none min-w-full"
+			class="input mt-4 mb-4 min-w-full border-none!"
 			type="search"
 			name="autocomplete-search"
 			bind:value={input}
@@ -125,7 +125,7 @@
 			<div class="card p-8 text-center text-error-500">
 				<p>Failed to load paths: {error}</p>
 				<button
-					class="btn variant-filled mt-4"
+					class="btn preset-filled mt-4"
 					on:click={() => fetchPage(input, pagination.page, limit)}>Retry</button
 				>
 			</div>
@@ -141,12 +141,7 @@
 			</div>
 		{/if}
 		<div class="mt-4">
-			<Paginator
-				bind:settings={pagination}
-				showFirstLastButtons={true}
-				showPreviousNextButtons={true}
-				on:page={handlePage}
-			/>
+			<Paginator bind:settings={pagination} on:page={handlePage} />
 		</div>
 	</div>
 </div>
