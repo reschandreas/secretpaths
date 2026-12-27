@@ -1,4 +1,4 @@
-FROM node:latest AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
@@ -9,7 +9,7 @@ RUN echo "" > ./src/routes/dev-interceptor.ts
 RUN rm ./src/hooks.server.ts
 RUN npm run build
 
-FROM node:lts-alpine3.20
+FROM node:26-alpine
 
 RUN apk update && apk upgrade && apk add dumb-init
 USER 1000
