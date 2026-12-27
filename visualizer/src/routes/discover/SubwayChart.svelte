@@ -309,8 +309,10 @@
 				<button
 					type="button"
 					class="btn btn-sm bg-surface-500/20 ring-1 ring-surface-500 ring-inset"
-					on:click={resetView}>Reset view</button
+					on:click={resetView}
 				>
+					Reset view
+				</button>
 			</div>
 		</div>
 	</div>
