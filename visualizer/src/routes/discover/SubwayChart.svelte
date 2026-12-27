@@ -4,7 +4,7 @@
 	import * as d3 from 'd3';
 	import { draw, fade } from 'svelte/transition';
 	import { onMount } from 'svelte';
-	import { ProgressBar } from '@skeletonlabs/skeleton';
+	import ProgressBar from '../../lib/components/ProgressBar.svelte';
 	import SecretInfoBox from './SecretInfoBox.svelte';
 	import type { Information } from '../../types';
 	import type { Node, Bundle, Link, TangleLayout, SubwayStation } from '../../lib/layout';
@@ -306,14 +306,18 @@
 				on:keydown={handleKeyDown}
 			></canvas>
 			<div class="absolute top-2 right-2">
-				<button type="button" class="btn btn-sm variant-ghost-surface" on:click={resetView}
-					>Reset view</button
+				<button
+					type="button"
+					class="btn btn-sm bg-surface-500/20 ring-1 ring-surface-500 ring-inset"
+					on:click={resetView}
 				>
+					Reset view
+				</button>
 			</div>
 		</div>
 	</div>
 {:else}
 	<div class="container justify-center items-center h-full mx-auto flex">
-		<ProgressBar class="w-1/2 content-center" />
+		<ProgressBar />
 	</div>
 {/if}

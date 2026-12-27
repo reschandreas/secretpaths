@@ -1,13 +1,22 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="crimson">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
 		<meta name="viewport" content="width=device-width" />
 		<title>secretpaths</title>
+		<script>
+			// Apply the stored or preferred color scheme before first paint.
+			document.documentElement.classList.toggle(
+				'dark',
+				'modeUserPrefers' in localStorage
+					? localStorage.getItem('modeUserPrefers') === 'false'
+					: matchMedia('(prefers-color-scheme: dark)').matches
+			);
+		</script>
 		%sveltekit.head%
 	</head>
-	<body data-sveltekit-preload-data="hover" data-theme="crimson">
+	<body data-sveltekit-preload-data="hover">
 		<div style="display: contents" class="h-full overflow-hidden">%sveltekit.body%</div>
 	</body>
 </html>

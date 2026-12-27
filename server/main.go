@@ -18,7 +18,6 @@ import (
 	"secretpaths/backend"
 	"secretpaths/models"
 	"strconv"
-	"sync"
 	"time"
 )
 
@@ -203,7 +202,8 @@ func getCompressedGraph(ctx context.Context, client *vault.Client) (models.Compr
 			Children: appendChildren(ctx, path.AbsolutePath, path, -1),
 		})
 	}
-	return root, nil
+	// On error the partial graph is still returned, but must not be cached.
+	return root, err
 }
 
 func compressedGraph(c *gin.Context) {
@@ -219,8 +219,10 @@ func compressedGraph(c *gin.Context) {
 	if paths, ok := cache.GetIfPresent("compressed-graph"); ok {
 		c.IndentedJSON(http.StatusOK, paths)
 	} else {
-		compressedGraph, _ := getCompressedGraph(ctx, client)
-		cache.Set("compressed-graph", compressedGraph)
+		compressedGraph, err := getCompressedGraph(ctx, client)
+		if err == nil {
+			cache.Set("compressed-graph", compressedGraph)
+		}
 		c.IndentedJSON(http.StatusOK, compressedGraph)
 	}
 }
@@ -279,10 +281,13 @@ func annotateSecrets(ctx context.Context, cache *otter.Cache[string, any]) ([]mo
 		log.Printf("could not get paths: %v", err)
 		return nil, err
 	}
-	policies, _ := GetPolicies(ctx, client)
+	policies, err := GetPolicies(ctx, client)
+	if err != nil {
+		log.Printf("could not get policies: %v", err)
+		return nil, err
+	}
 
 	analyzedPaths := make([]models.AnnotatedSecret, len(paths))
-	var mu sync.Mutex
 	g, gctx := errgroup.WithContext(ctx)
 	g.SetLimit(16)
 	for i, path := range paths {
@@ -299,24 +304,9 @@ func annotateSecrets(ctx context.Context, cache *otter.Cache[string, any]) ([]mo
 			for _, p := range accessiblePolicies {
 				names = append(names, p.Name)
 			}
-			mu.Lock()
-			if entry, ok := cache.GetIfPresent(path.Path); !ok {
-				cache.Set(path.Path, names)
-			} else {
-				cached := entry.([]string)
-				cached = append(cached, names...)
-				set := make(map[string]struct{})
-				for _, v := range cached {
-					set[v] = struct{}{}
-				}
-				cached = cached[:0]
-				for key := range set {
-					cached = append(cached, key)
-				}
-				cache.Set(path.Path, cached)
-			}
+			// Cached values are shared with readers: replace them, never modify them.
+			cache.Set(path.Path, names)
 			analyzedPaths[i] = models.AnnotatedSecret{Path: path, Policies: accessiblePolicies}
-			mu.Unlock()
 			_ = gctx
 			return nil
 		})
@@ -419,13 +409,17 @@ func UpdateCaches(c *gin.Context) {
 	client, err := backend.AutoAuth(context.Background())
 	if err != nil {
 		log.Printf("error: %v", err)
+		return
 	}
-	compressedGraph, _ := getCompressedGraph(context.Background(), client)
-	cache.Set("compressed-graph", compressedGraph)
-	annotatedSecrets, _ := annotateSecrets(context.Background(), cache)
-	cache.Set("annotatedSecrets", annotatedSecrets)
-	paths, err := GetPaths(c, client)
-	if err != nil {
+	// Only successful results are cached, so a failed refresh keeps the previous value.
+	if compressedGraph, err := getCompressedGraph(context.Background(), client); err == nil {
+		cache.Set("compressed-graph", compressedGraph)
+	}
+	// annotateSecrets caches its own result.
+	if _, err := annotateSecrets(context.Background(), cache); err != nil {
+		log.Printf("could not update annotated secrets: %v", err)
+	}
+	if paths, err := GetPaths(c, client); err == nil {
 		cache.Set("paths", paths)
 	}
 }

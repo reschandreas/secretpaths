@@ -1,21 +1,7 @@
 <script lang="ts">
-	import '../app.postcss';
-	import { AppShell, AppBar, LightSwitch } from '@skeletonlabs/skeleton';
-
-	// Highlight JS
-	import hljs from 'highlight.js/lib/core';
-	import 'highlight.js/styles/github-dark.css';
-	import { storeHighlightJs } from '@skeletonlabs/skeleton';
-	import xml from 'highlight.js/lib/languages/xml'; // for HTML
-	import css from 'highlight.js/lib/languages/css';
-	import javascript from 'highlight.js/lib/languages/javascript';
-	import typescript from 'highlight.js/lib/languages/typescript';
-
-	hljs.registerLanguage('xml', xml); // for HTML
-	hljs.registerLanguage('css', css);
-	hljs.registerLanguage('javascript', javascript);
-	hljs.registerLanguage('typescript', typescript);
-	storeHighlightJs.set(hljs);
+	import '../app.css';
+	import LightSwitch from '../lib/components/LightSwitch.svelte';
+	import { onMount } from 'svelte';
 
 	let information: { vaultAddress?: string; kvEngine?: string } | undefined;
 
@@ -31,47 +17,47 @@
 	onMount(() => {
 		loadInformation();
 	});
-
-	// Floating UI for Popups
-	import { computePosition, autoUpdate, flip, shift, offset, arrow } from '@floating-ui/dom';
-	import { storePopup } from '@skeletonlabs/skeleton';
-	import { onMount } from 'svelte';
-
-	storePopup.set({ computePosition, autoUpdate, flip, shift, offset, arrow });
 </script>
 
 <!-- App Shell -->
-<AppShell>
-	<svelte:fragment slot="header">
+<div class="flex h-full w-full flex-col overflow-hidden">
+	<header class="z-10 flex-none">
 		<!-- App Bar -->
-		<AppBar>
-			<svelte:fragment slot="lead">
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a href="/"><strong class="text-xl uppercase">Secretpaths</strong></a>
-				{#if information && information.vaultAddress}
-					<div class="text-gray-400">&nbsp;of&nbsp;</div>
+		<div class="bg-surface-100 p-4 dark:bg-surface-800" role="toolbar">
+			<div class="grid grid-cols-[auto_1fr_auto] items-center gap-4">
+				<div class="flex items-center justify-between">
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-					<a class="text-gray-400" target="_blank" href={information.vaultAddress}
-						>{information.vaultAddress}</a
-					>
-					{#if true}
-						<div class="text-gray-400">&nbsp; - secret engine: {information.kvEngine}</div>
+					<a href="/"><strong class="text-xl uppercase">Secretpaths</strong></a>
+					{#if information && information.vaultAddress}
+						<div class="text-gray-400">&nbsp;of&nbsp;</div>
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+						<a class="text-gray-400" target="_blank" href={information.vaultAddress}>
+							{information.vaultAddress}
+						</a>
+						{#if true}
+							<div class="text-gray-400">&nbsp; - secret engine: {information.kvEngine}</div>
+						{/if}
 					{/if}
-				{/if}
-			</svelte:fragment>
-			<svelte:fragment slot="trail">
-				<LightSwitch />
-				<a
-					class="btn btn-sm variant-ghost-surface"
-					href="https://github.com/reschandreas/secretpaths"
-					target="_blank"
-					rel="noreferrer"
-				>
-					GitHub
-				</a>
-			</svelte:fragment>
-		</AppBar>
-	</svelte:fragment>
+				</div>
+				<div></div>
+				<div class="flex items-center space-x-4">
+					<LightSwitch />
+					<a
+						class="btn btn-sm bg-surface-500/20 ring-1 ring-surface-500 ring-inset"
+						href="https://github.com/reschandreas/secretpaths"
+						target="_blank"
+						rel="noreferrer"
+					>
+						GitHub
+					</a>
+				</div>
+			</div>
+		</div>
+	</header>
 	<!-- Page Route Content -->
-	<slot />
-</AppShell>
+	<div class="flex w-full flex-auto flex-col overflow-x-hidden overflow-y-auto">
+		<main class="flex-auto">
+			<slot />
+		</main>
+	</div>
+</div>
