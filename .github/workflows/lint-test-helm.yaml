@@ -28,7 +28,7 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         uses: azure/setup-helm@v5.0.1
         with:
-          version: v4.3.0
+          version: v4.3.3
 
       - uses: actions/setup-python@v7
         if: steps.changes.outputs.changed == 'true'
