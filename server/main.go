@@ -251,6 +251,11 @@ func appendChildren(ctx context.Context, prefix string, nodes models.GraphEntry,
 
 func getAnnotatedSecret(c *gin.Context) {
 	path := c.Query("path")
+	// Secret paths start with "/". Other cache keys do not, and must not be served here.
+	if !strings.HasPrefix(path, "/") {
+		c.IndentedJSON(http.StatusNotFound, []string{})
+		return
+	}
 	cache := c.MustGet("cache").(*otter.Cache[string, any])
 	if _, ok := cache.GetIfPresent("annotatedSecrets"); !ok {
 		_, err := annotateSecrets(context.Background(), cache)
