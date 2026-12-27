@@ -6,7 +6,7 @@
 	/** @type {import('../$types').PageData} */
 	export let data;
 
-	let newData: CompressedGraphEntry = data.graph;
+	let newData: CompressedGraphEntry | undefined = data.graph;
 
 	let information: Information;
 
@@ -60,7 +60,9 @@
 		return stations;
 	};
 
-	compressedToSubway(newData, newData.prefix);
+	if (newData) {
+		compressedToSubway(newData, newData.prefix);
+	}
 </script>
 
 <div class="p-5 w-full h-full">
@@ -68,7 +70,12 @@
 		<div class="flex flex-col">
 			<h2 class="h2 mt-2 font-thin">check out your secretpaths</h2>
 		</div>
-		{#if (data.graph?.children?.length ?? 0) === 0}
+		{#if !data.graph}
+			<div class="card p-8 text-center text-error-500 max-w-xl mx-auto mt-10">
+				<p>Failed to load secret paths. Is the backend reachable?</p>
+				<button class="btn variant-filled mt-4" on:click={() => location.reload()}>Retry</button>
+			</div>
+		{:else if (data.graph.children?.length ?? 0) === 0}
 			<div class="card p-8 text-center opacity-70 max-w-xl mx-auto mt-10">
 				<p class="mb-2">No secrets found in this Vault.</p>
 				<p class="text-sm">

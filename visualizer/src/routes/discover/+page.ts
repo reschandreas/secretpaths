@@ -1,14 +1,14 @@
-/** @type {import('../$types').Path[]} */
+import type { CompressedGraphEntry } from '../../types';
+
+/** @type {import('./$types').PageLoad} */
 export const load = async ({ fetch }) => {
-	return await fetch('/v1/graph')
-		.then((response) => response.json())
-		.then((graph) => {
-			return {
-				graph: graph
-			};
-		})
-		.catch((err) => {
-			console.error(err);
-			// return error(500, 'Failed to fetch graph');
-		});
+	try {
+		const response = await fetch('/v1/graph');
+		if (!response.ok) throw new Error(`HTTP ${response.status}`);
+		const graph: CompressedGraphEntry = await response.json();
+		return { graph };
+	} catch (err) {
+		console.error(err);
+		return { graph: undefined };
+	}
 };
