@@ -48,7 +48,7 @@
 <div class="container p-10 h-full mx-auto flex-row">
 	<h2 class="h2 font-thin">welcome to secretpaths.</h2>
 	<div class="pt-10 flex flex-col">
-		<div class="w-full text-token grid grid-cols-1 md:grid-cols-1 gap-4">
+		<div class="w-full grid grid-cols-1 md:grid-cols-1 gap-4">
 			<div class="card card-hover overflow-hidden p-4">
 				<h6 class="h3 mb-5 font-thin" data-toc-ignore>Quick lookup</h6>
 				<hr class="opacity-50" />
@@ -63,7 +63,7 @@
 					{#if input}
 						<button
 							type="button"
-							class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-sm variant-ghost-surface"
+							class="absolute right-2 top-1/2 -translate-y-1/2 btn btn-sm bg-surface-500/20 ring-1 ring-surface-500 ring-inset"
 							on:click={clearInput}
 							aria-label="Clear"
 						>
@@ -94,7 +94,7 @@
 				</div>
 			</div>
 		</div>
-		<div class="w-full text-token grid grid-cols-1 md:grid-cols-2 gap-4 mt-20">
+		<div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 mt-20">
 			<div class="card card-hover overflow-hidden">
 				<div class="p-4 space-y-4">
 					<h6 class="h3 mb-10 font-thin" data-toc-ignore>Inspect policies</h6>
@@ -104,7 +104,7 @@
 				<footer class="p-4 flex justify-start items-center space-x-4">
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 					<a href="/paths">
-						<button type="button" class="btn variant-filled">Go</button>
+						<button type="button" class="btn preset-filled">Go</button>
 					</a>
 				</footer>
 			</div>
@@ -118,7 +118,7 @@
 				<footer class="p-4 flex justify-start items-center space-x-4">
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 					<a href="/discover">
-						<button type="button" class="btn variant-filled">Go</button>
+						<button type="button" class="btn preset-filled">Go</button>
 					</a>
 				</footer>
 			</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ProgressBar } from '@skeletonlabs/skeleton';
+	import ProgressBar from '../../lib/components/ProgressBar.svelte';
 	import type { Information } from '../../types';
 
 	export let secret: string;
@@ -42,7 +42,7 @@
 		</section>
 		<hr class="opacity-50" />
 		{#if policies === undefined}
-			<ProgressBar class="w-1/2 content-center" />
+			<ProgressBar />
 		{:else if policies.length === 0}
 			<p>Looks like no policies have access to this secret.</p>
 		{:else}
@@ -61,7 +61,7 @@
 			href="{information.vaultAddress}/ui/vault/secrets/{information.kvEngine}/show{secret}"
 			target="_blank"
 		>
-			<button type="button" class="btn variant-filled">Bring me there!</button>
+			<button type="button" class="btn preset-filled">Bring me there!</button>
 		</a>
 	</footer>
 </div>

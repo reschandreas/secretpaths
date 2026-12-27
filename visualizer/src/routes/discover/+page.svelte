@@ -73,7 +73,7 @@
 		{#if !data.graph}
 			<div class="card p-8 text-center text-error-500 max-w-xl mx-auto mt-10">
 				<p>Failed to load secret paths. Is the backend reachable?</p>
-				<button class="btn variant-filled mt-4" on:click={() => location.reload()}>Retry</button>
+				<button class="btn preset-filled mt-4" on:click={() => location.reload()}>Retry</button>
 			</div>
 		{:else if (data.graph.children?.length ?? 0) === 0}
 			<div class="card p-8 text-center opacity-70 max-w-xl mx-auto mt-10">
