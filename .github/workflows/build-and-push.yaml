@@ -8,8 +8,6 @@ on:
       - "v*.*.*"
     branches:
       - main
-    paths-ignore:
-      - "README.md"
 
 env:
   REGISTRY: ghcr.io
@@ -19,8 +17,49 @@ permissions:
   contents: read
   packages: write
 
+# A new push to a PR makes the previous run obsolete. Runs on main and tags are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# No workflow-level path filters: the image jobs are required status checks and
+# have to report on every PR. Unneeded work is skipped inside the jobs instead.
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      components: ${{ steps.detect.outputs.components }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed components
+        id: detect
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Tags and manual runs build everything, as does any failure to diff.
+          case "$GITHUB_EVENT_NAME/$GITHUB_REF" in
+            pull_request/*) base="HEAD^1" ;; # first parent of the PR merge commit
+            push/refs/heads/*) base="$BEFORE" ;;
+            *) base="" ;;
+          esac
+
+          components="./server ./visualizer"
+          if [[ -n "$base" ]] && files=$(git diff --name-only --no-renames "$base" HEAD); then
+            if ! grep -qx '.github/workflows/build-and-push.yaml' <<< "$files"; then
+              components=""
+              if grep '^server/' <<< "$files" | grep -qv '\.md$'; then components+=" ./server"; fi
+              if grep -q '^visualizer/' <<< "$files"; then components+=" ./visualizer"; fi
+            fi
+          fi
+          echo "components=$components" | tee -a "$GITHUB_OUTPUT"
+
   test:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || contains(needs.changes.outputs.components, './server')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -36,6 +75,8 @@ jobs:
         run: go test ./...
 
   visualizer:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || contains(needs.changes.outputs.components, './visualizer')) }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -71,6 +112,9 @@ jobs:
         run: npm run test:e2e
 
   build-and-push-image:
+    needs: changes
+    # Always report both matrix checks; a skipped matrix job would not report under its required name.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -82,19 +126,25 @@ jobs:
           - dockerfile: ./visualizer/Dockerfile
             directory: ./visualizer
             image: ghcr.io/${{ github.repository }}/visualizer
+    env:
+      BUILD: ${{ needs.changes.result != 'success' || contains(needs.changes.outputs.components, matrix.directory) }}
     steps:
       - name: Checkout
+        if: env.BUILD == 'true'
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up QEMU
+        if: env.BUILD == 'true'
         uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
+        if: env.BUILD == 'true'
         uses: docker/setup-buildx-action@v4
 
       - name: Log in to the Container registry
+        if: env.BUILD == 'true'
         uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
@@ -102,6 +152,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Compute Tag
+        if: env.BUILD == 'true'
         uses: actions/github-script@v9
         id: compute-tag
         with:
@@ -123,6 +174,7 @@ jobs:
             }
             return "FALSE";
       - name: Extract metadata (tags, labels) for Docker
+        if: env.BUILD == 'true'
         id: meta
         uses: docker/metadata-action@v6
         with:
@@ -135,6 +187,7 @@ jobs:
             type=raw,value=${{steps.compute-tag.outputs.result}}
             type=raw,value=nightly,enable={{is_default_branch}}
       - name: Build and push
+        if: env.BUILD == 'true'
         uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.directory }}

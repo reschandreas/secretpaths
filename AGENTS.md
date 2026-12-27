@@ -43,6 +43,7 @@ Auth is auto-selected in `backend.AutoAuth`: `KUBERNETES_ROLE` (+ optional `KUBE
 
 ## CI
 
-- `.github/workflows/build-and-push.yaml` builds/pushes both Docker images on push to `main`/tags/PR.
+- `.github/workflows/build-and-push.yaml` builds/pushes both Docker images on push to `main`/tags/PR. Only changed components (`server/`, `visualizer/`) are tested and built; tags and manual runs build both.
 - `.github/workflows/lint-test-helm.yaml` runs chart-testing on PRs touching `helm/`.
+- `lint-test` and both `build-and-push-image` jobs are required checks: don't add workflow-level path filters or rename them; skip at step level.
 - Renovate auto-merges patch/minor updates.
