@@ -14,7 +14,7 @@ require (
 	github.com/hashicorp/vault-client-go v0.4.3
 	github.com/maypok86/otter/v2 v2.4.0
 	github.com/tjarratt/babble v0.0.0-20210505082055-cbca2a4833c1
-	golang.org/x/sync v0.24.0
+	golang.org/x/sync v0.25.0
 )
 
 require (
