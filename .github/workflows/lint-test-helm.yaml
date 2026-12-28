@@ -38,7 +38,7 @@ jobs:
 
       - name: set up chart-testing
         if: steps.changes.outputs.changed == 'true'
-        uses: helm/chart-testing-action@v2.8.0
+        uses: helm/chart-testing-action@v2.9.0
 
       - name: run chart-testing (lint)
         if: steps.changes.outputs.changed == 'true'
