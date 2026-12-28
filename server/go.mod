@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/gin-contrib/cors v1.7.12
-	github.com/gin-contrib/gzip v1.2.10
+	github.com/gin-contrib/gzip v1.2.11
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-co-op/gocron/v2 v2.22.0
 	github.com/google/uuid v1.6.0
