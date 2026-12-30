@@ -26,6 +26,8 @@ github.com/gin-contrib/cors v1.7.9 h1:69rz5YU6PW7XlQ4VPXacl77ldFiUvR0E0bmEqmbq86
 github.com/gin-contrib/cors v1.7.9/go.mod h1:KTqiTA5HzlWPgVz7p4tolzAuptzGO7DEJn/CbklG0nU=
 github.com/gin-contrib/cors v1.7.12 h1:WuCiIUi0ZLjYiFUqP+/5bHYMtjzSeIVvs7jw2qBkmLc=
 github.com/gin-contrib/cors v1.7.12/go.mod h1:oNYQEiPpOdET8sYXxQPqXMoU7HJv4frcm8br19plLNU=
+github.com/gin-contrib/cors v1.7.13 h1:GJCgMjnoaUnFRdf7nO5ZtZbVgcUPm8kVGCE8jYzFew4=
+github.com/gin-contrib/cors v1.7.13/go.mod h1:n0+Jvrf+Vu5q/TaFxxkdf56jECapXLuyFoBvkh+++XI=
 github.com/gin-contrib/gzip v1.2.10 h1:wHeVRAuhY5/CNXEo0gdto+Ajo5FEfKIX9GH15bkzxGs=
 github.com/gin-contrib/gzip v1.2.10/go.mod h1:jDsAa3ADH+IKTOwF4HMtvw+mfXlKOaPjcSMOjykcOQ0=
 github.com/gin-contrib/gzip v1.2.11 h1:mv6tqiGxsSdZ2FhKFEb3MonyZ+xcHaPhwnXkrcqAkq4=
